@@ -9,6 +9,8 @@ class EntryBase(BaseModel):
     rating: Optional[int] = None
     review: Optional[str] = None
     date_read: Optional[str] = None
+    subjects: Optional[list[str]] = None
+    work_key: Optional[str] = None
 
 class EntryCreate(EntryBase):
     pass

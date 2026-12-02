@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, func
 from database import Base
+from sqlalchemy.dialects.postgresql import JSONB
 
 class Entry(Base):
     __tablename__= 'entries'
@@ -12,7 +13,9 @@ class Entry(Base):
     rating = Column(Integer, nullable=True)
     review = Column(Text, nullable=True)
     date_read = Column(String, nullable=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    subjects = Column(JSONB, nullable=True)
+    work_key = Column(String, nullable=True)
 
 class User(Base):
     __tablename__ = "users"
