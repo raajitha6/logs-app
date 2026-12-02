@@ -53,11 +53,11 @@ function AddBookPanel({ book, onAddDiary, onAddReadlist, onClose }) {
           <div className="panel-actions">
             <button
               className="btn-primary"
-              onClick={() => onAddDiary({ title, author, coverUrl: book.coverUrl, dateRead: date, rating, review })}
+              onClick={() => onAddDiary({ title, author, coverUrl: book.coverUrl, dateRead: date, rating, review, subjects: book.subjects, workKey: book.workKey})}
             >
               Add to Diary
             </button>
-            <button className="btn-secondary" onClick={() => onAddReadlist({ title, author, coverUrl: book.coverUrl })}>
+            <button className="btn-secondary" onClick={() => onAddReadlist({ title, author, coverUrl: book.coverUrl, subjects: book.subjects, workKey: book.workKey })}>
               Add to Readlist
             </button>
           </div>

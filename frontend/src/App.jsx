@@ -125,6 +125,8 @@ function App() {
         rating: fields.rating,
         review: fields.review,
         date_read: fields.dateRead,
+        subjects: fields.subjects,
+        work_key: fields.workKey,
       }),
     })
     if (!response.ok) return
@@ -144,6 +146,8 @@ function App() {
         rating: null,
         review: '',
         date_read: '',
+        subjects: fields.subjects,
+        work_key: fields.workKey,
       }),
     })
     if (!response.ok) return
@@ -160,7 +164,7 @@ function App() {
     setSearchError("")
 
     try {
-      const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}`)
+      const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=key,title,author_name,subject,cover_i&limit=10`)
       if (!response.ok) throw new Error("Search failed")
       const data = await response.json()
       setResults(data.docs.slice(0, 10))
@@ -177,6 +181,8 @@ function App() {
       title: book.title,
       author: book.author_name ? book.author_name[0] : "",
       coverUrl: book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : "",
+      subjects: book.subject ? book.subject.slice(0, 30) : [],
+      workKey: book.key,
   })
     setResults([])
     setQuery("")
