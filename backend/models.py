@@ -1,9 +1,10 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, func
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, UniqueConstraint, func
 from database import Base
 from sqlalchemy.dialects.postgresql import JSONB
 
 class Entry(Base):
     __tablename__= 'entries'
+    __table_args__ = (UniqueConstraint("user_id", "work_key", name="uq_entries_user_work"),)
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)

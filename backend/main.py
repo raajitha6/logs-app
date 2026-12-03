@@ -4,6 +4,7 @@ from database import get_db
 import models, schemas
 from werkzeug.security import generate_password_hash, check_password_hash
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
+from sqlalchemy.exc import IntegrityError
 
 app = FastAPI()
 
@@ -29,7 +30,11 @@ def list_entries(db: Session = Depends(get_db), current_user: models.User = Depe
 def create_entry(entry: schemas.EntryCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     db_entry = models.Entry(**entry.model_dump(), user_id=current_user.id)
     db.add(db_entry)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Already in your shelf")
     db.refresh(db_entry)
     return db_entry
 
