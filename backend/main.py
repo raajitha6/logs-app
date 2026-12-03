@@ -5,6 +5,7 @@ import models, schemas
 from werkzeug.security import generate_password_hash, check_password_hash
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 from sqlalchemy.exc import IntegrityError
+from recommender import recommend
 
 app = FastAPI()
 
@@ -61,6 +62,11 @@ def delete_entry(entry_id: int, db: Session = Depends(get_db), current_user: mod
     db.delete(db_entry)
     db.commit()
     return {"ok": True}
+
+@app.get("/recommendations", response_model=list[schemas.RecommendationOut])
+def recommendations(limit: int = 12, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    entries = db.query(models.Entry).filter(models.Entry.user_id == current_user.id).all()
+    return recommend(entries, limit=limit)
 
 @app.post("/signup", response_model=schemas.UserOut, status_code=201)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):

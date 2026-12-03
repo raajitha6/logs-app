@@ -45,3 +45,12 @@ class UserOut(BaseModel):
 class LoginRequest(BaseModel):
     username: str
     password: str
+
+class RecommendationOut(BaseModel):
+    work_key: str
+    title: str
+    author: Optional[str] = None
+    cover_url: str
+    subjects: list[str] = []
+    reason: list[str] = []
+    score: float
