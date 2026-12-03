@@ -129,6 +129,7 @@ function App() {
         work_key: fields.workKey,
       }),
     })
+    if (response.status === 409) { setPanelBook(null); return }
     if (!response.ok) return
     const newEntry = await response.json()
     setBooks([...books, { ...newEntry, coverUrl: newEntry.cover_url, dateRead: newEntry.date_read }])
@@ -150,6 +151,7 @@ function App() {
         work_key: fields.workKey,
       }),
     })
+    if (response.status === 409) { setPanelBook(null); return }
     if (!response.ok) return
     const newEntry= await response.json()
     setBooks([...books, { ...newEntry, coverUrl: newEntry.cover_url, dateRead: newEntry.date_read }])
@@ -177,6 +179,13 @@ function App() {
   }
 
   function handleSelectResult(book) {
+    const existing = books.find((b) => b.work_key === book.key)
+    if (existing) {
+      setEditingBookId(existing.id)
+      setResults([])
+      setQuery("")
+      return
+    }
     setPanelBook({
       title: book.title,
       author: book.author_name ? book.author_name[0] : "",
