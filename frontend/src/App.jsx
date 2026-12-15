@@ -5,6 +5,7 @@ import BookDetailPanel from './BookDetailPanel'
 import AddBookPanel from './AddBookPanel'
 import AuthScreen from './AuthScreen'
 import FeedPage from './FeedPage'
+import BookshelfPage from './BookshelfPage'
 import { authFetch } from './api'
 
 const monthNames = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"]
@@ -263,6 +264,9 @@ function App() {
 				<button className={shelf === "want" ? "active" : ""} onClick={() => setShelf("want")}>
 					Readlist
 				</button>
+        <button className={shelf === "bookshelf" ? "active" : ""} onClick={() => setShelf("bookshelf")}>
+          Bookshelf
+        </button>
         <button className={shelf === "feed" ? "active" : ""} onClick={() => setShelf("feed")}>
           Feed
         </button>
@@ -281,6 +285,13 @@ function App() {
 
       {shelf === "feed" ? (
         <FeedPage onAddReadlist={handleAddToReadlist} />
+        ) : shelf === "bookshelf" ? (
+          <BookshelfPage
+            books={books
+              .filter((b) => b.status === "read")
+              .sort((a, b) => (b.dateRead || "").localeCompare(a.dateRead || ""))}
+            onOpen={setEditingBookId}
+          />
         ) :shelf === "read" ? (
         <div className="diary">
           {diaryGroups.map((group) => (

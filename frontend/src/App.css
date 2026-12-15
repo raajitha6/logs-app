@@ -622,3 +622,60 @@ button { font-family: inherit; }
 }
 .rec-summary { font-size: 0.9rem; line-height: 1.5; margin: 0; white-space: pre-line; max-height: 12rem; overflow-y: auto; }
 .feed-section { margin-bottom: 2.5rem; }
+
+/* bookshelf */
+:root {
+  --wood: #4a2b1a;
+  --wood-light: #6b4129;
+  --shelf-back: #cfc3b3;
+}
+[data-theme="dark"] {
+  --wood: #3a2216;
+  --wood-light: #54331f;
+  --shelf-back: #2a2520;
+}
+
+.bookcase {
+  border: 12px solid var(--wood);
+  border-radius: 4px;
+  background: var(--shelf-back);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.shelf { box-shadow: inset 0 14px 14px -12px rgba(0, 0, 0, 0.35); }
+
+.shelf-books {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6rem;
+  align-items: end;
+  min-height: 11.5rem;
+  padding: 1.1rem 1rem 0;
+}
+
+.shelf-book { padding: 0; border: none; background: none; cursor: pointer; }
+
+.shelf-book img,
+.spine-title {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 2px;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+}
+.shelf-book img { object-fit: cover; }
+
+.spine-title {
+  background: var(--accent);
+  color: white;
+  font-size: 0.65rem;
+  padding: 0.4rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.plank {
+  height: 16px;
+  background: var(--wood);
+  box-shadow: inset 0 2px 0 var(--wood-light), 0 4px 6px rgba(0, 0, 0, 0.35);
+}
