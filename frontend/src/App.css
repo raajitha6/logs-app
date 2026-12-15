@@ -653,8 +653,6 @@ button { font-family: inherit; }
 .search-modal .search-form { margin-bottom: 0; }
 .search-modal .search-results { margin: 0.75rem 0 0; box-shadow: none; }
 
-#root { padding-top: 1rem; }
-
 /* bookshelf */
 :root {
   --wood: #5a3a22;
