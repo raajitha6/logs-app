@@ -1,26 +1,51 @@
 import { useState, useEffect } from 'react'
 import { authFetch } from './api'
 
+function CoverRow({ title, items, emptyText, onPick }) {
+  return (
+    <section className="feed-section">
+      <h2 className="feed-title">{title}</h2>
+      {items === null ? (
+        <p className="dim">Loading...</p>
+      ) : items.length === 0 ? (
+        <p className="dim">{emptyText}</p>
+      ) : (
+        <div className="rec-grid">
+          {items.map((item) => (
+            <button key={item.work_key} className="rec-card" onClick={() => onPick(item)}>
+              <img src={item.cover_url} alt={item.title} />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function FeedPage({ onAddReadlist }) {
   const [recs, setRecs] = useState(null)
-  const [error, setError] = useState(false)
+  const [trending, setTrending] = useState(null)
   const [selected, setSelected] = useState(null)
-  const [summary, setSummary] = useState(undefined)
+  const [info, setInfo] = useState(undefined)
 
   useEffect(() => {
     authFetch("/recommendations")
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((res) => (res.ok ? res.json() : []))
       .then(setRecs)
-      .catch(() => setError(true))
+      .catch(() => setRecs([]))
+    authFetch("/trending")
+      .then((res) => (res.ok ? res.json() : []))
+      .then(setTrending)
+      .catch(() => setTrending([]))
   }, [])
 
-  function openRec(rec) {
-    setSelected(rec)
-    setSummary(undefined)
-    authFetch(`/book-summary?work_key=${encodeURIComponent(rec.work_key)}`)
-      .then((res) => (res.ok ? res.json() : { description: null }))
-      .then((d) => setSummary(d.description))
-      .catch(() => setSummary(null))
+  function openItem(item) {
+    setSelected(item)
+    setInfo(undefined)
+    authFetch(`/book-summary?work_key=${encodeURIComponent(item.work_key)}`)
+      .then((res) => (res.ok ? res.json() : { description: null, subjects: [] }))
+      .then(setInfo)
+      .catch(() => setInfo({ description: null, subjects: [] }))
   }
 
   async function addToReadlist() {
@@ -28,30 +53,31 @@ function FeedPage({ onAddReadlist }) {
       title: selected.title,
       author: selected.author,
       coverUrl: selected.cover_url,
-      subjects: selected.all_subjects,
+      subjects: selected.all_subjects || info?.subjects || [],
       workKey: selected.work_key,
     })
-    setRecs(recs.filter((r) => r.work_key !== selected.work_key))
+    const keep = (list) => (list ? list.filter((b) => b.work_key !== selected.work_key) : list)
+    setRecs(keep)
+    setTrending(keep)
     setSelected(null)
   }
 
-  if (error) return <p className="search-error">Couldn't load recommendations.</p>
-  if (!recs) return <p className="dim">Finding books for you...</p>
+  const tags = (selected?.subjects || info?.subjects || []).slice(0, 5)
 
   return (
-    <section>
-      <h2 className="feed-title">Recommended for you</h2>
-      {recs.length === 0 ? (
-        <p className="dim">Rate a few books in your diary to get recommendations.</p>
-      ) : (
-        <div className="rec-grid">
-          {recs.map((rec) => (
-            <button key={rec.work_key} className="rec-card" onClick={() => openRec(rec)}>
-              <img src={rec.cover_url} alt={rec.title} />
-            </button>
-          ))}
-        </div>
-      )}
+    <>
+      <CoverRow
+        title="Recommended for you"
+        items={recs}
+        emptyText="Rate a few books in your diary to get recommendations."
+        onPick={openItem}
+      />
+      <CoverRow
+        title="Trending this week"
+        items={trending}
+        emptyText="Couldn't load trending books."
+        onPick={openItem}
+      />
 
       {selected && (
         <div className="panel-overlay" onClick={() => setSelected(null)}>
@@ -62,25 +88,31 @@ function FeedPage({ onAddReadlist }) {
               <div className="panel-top-info">
                 <h2>{selected.title}</h2>
                 <p className="dim">{selected.author}</p>
-                {selected.reason.length > 0 && (
+                {selected.reason?.length > 0 && (
                   <p className="dim">Matches: {selected.reason.join(", ")}</p>
                 )}
               </div>
             </div>
             <div className="panel-fields">
               <p className="rec-summary">
-                {summary === undefined
+                {info === undefined
                   ? "Loading summary..."
-                  : summary || `Tags: ${selected.subjects.join(", ")}`}
+                  : info.description || (tags.length ? `Tags: ${tags.join(", ")}` : "No summary available.")}
               </p>
               <div className="panel-actions">
-                <button className="btn-primary" onClick={addToReadlist}>Add to Readlist</button>
+                <button
+                  className="btn-primary"
+                  onClick={addToReadlist}
+                  disabled={info === undefined && !selected.all_subjects}
+                >
+                  Add to Readlist
+                </button>
               </div>
             </div>
           </div>
         </div>
       )}
-    </section>
+    </>
   )
 }
 
