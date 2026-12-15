@@ -157,7 +157,7 @@ def recommend(entries, limit=12):
 _desc_cache = {}
 
 
-def get_description(work_key):
+def get_work_info(work_key):
     if work_key in _desc_cache:
         return _desc_cache[work_key]
     url = f"https://openlibrary.org{work_key}.json"
@@ -166,12 +166,44 @@ def get_description(work_key):
         with urllib.request.urlopen(req, timeout=15) as r:
             data = json.load(r)
     except Exception as err:
-        print(f"description fetch failed for {work_key}: {err}")
-        return None
+        print(f"work fetch failed for {work_key}: {err}")
+        return {"description": None, "subjects": []}
     d = data.get("description")
     if isinstance(d, dict):
         d = d.get("value")
     if d:
-        d = d.split("----------")[0].strip()[:700]
-    _desc_cache[work_key] = d or None
-    return d or None
+        d = d.split("----------")[0].replace("\r\n", "\n").strip()
+        if len(d) > 600:
+            d = d[:600].rsplit(" ", 1)[0] + "…"
+    info = {"description": d or None, "subjects": (data.get("subjects") or [])[:30]}
+    _desc_cache[work_key] = info
+    return info
+
+_trend_cache = {}
+
+
+def get_trending(limit=40):
+    hit = _trend_cache.get("weekly")
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1]
+    url = f"https://openlibrary.org/trending/weekly.json?limit={limit}"
+    req = urllib.request.Request(url, headers={"User-Agent": "bookshelf-app (personal project)"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            works = json.load(r)["works"]
+    except Exception as err:
+        print(f"trending fetch failed: {err}")
+        return []
+    out = []
+    for w in works:
+        if not w.get("key") or not w.get("cover_i"):
+            continue
+        authors = w.get("author_name") or []
+        out.append({
+            "work_key": w["key"],
+            "title": (w.get("title") or "").strip(),
+            "author": authors[0] if authors else None,
+            "cover_url": f"https://covers.openlibrary.org/b/id/{w['cover_i']}-M.jpg",
+        })
+    _trend_cache["weekly"] = (time.time(), out)
+    return out

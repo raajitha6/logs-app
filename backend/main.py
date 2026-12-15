@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 from sqlalchemy.exc import IntegrityError
 import re
-from recommender import recommend, get_description
+from recommender import recommend, get_work_info, get_trending
 
 app = FastAPI()
 
@@ -73,7 +73,16 @@ def recommendations(limit: int = 12, db: Session = Depends(get_db), current_user
 def book_summary(work_key: str, current_user: models.User = Depends(get_current_user)):
     if not re.fullmatch(r"/works/OL\d+W", work_key):
         raise HTTPException(status_code=400, detail="Invalid work key")
-    return {"description": get_description(work_key)}
+    return get_work_info(work_key)   
+
+@app.get("/trending", response_model=list[schemas.TrendingOut])
+def trending(limit: int = 12, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    owned = {
+        k for (k,) in db.query(models.Entry.work_key)
+        .filter(models.Entry.user_id == current_user.id, models.Entry.work_key.isnot(None))
+        .all()
+    }
+    return [b for b in get_trending(40) if b["work_key"] not in owned][:limit]
 
 @app.post("/signup", response_model=schemas.UserOut, status_code=201)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):

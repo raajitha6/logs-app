@@ -55,3 +55,9 @@ class RecommendationOut(BaseModel):
     reason: list[str] = []
     score: float
     all_subjects: list[str] = []
+
+class TrendingOut(BaseModel):
+    work_key: str
+    title: str
+    author: Optional[str] = None
+    cover_url: str
