@@ -5,7 +5,8 @@ import models, schemas
 from werkzeug.security import generate_password_hash, check_password_hash
 from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
 from sqlalchemy.exc import IntegrityError
-from recommender import recommend
+import re
+from recommender import recommend, get_description
 
 app = FastAPI()
 
@@ -67,6 +68,12 @@ def delete_entry(entry_id: int, db: Session = Depends(get_db), current_user: mod
 def recommendations(limit: int = 12, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     entries = db.query(models.Entry).filter(models.Entry.user_id == current_user.id).all()
     return recommend(entries, limit=limit)
+
+@app.get("/book-summary")
+def book_summary(work_key: str, current_user: models.User = Depends(get_current_user)):
+    if not re.fullmatch(r"/works/OL\d+W", work_key):
+        raise HTTPException(status_code=400, detail="Invalid work key")
+    return {"description": get_description(work_key)}
 
 @app.post("/signup", response_model=schemas.UserOut, status_code=201)
 def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):

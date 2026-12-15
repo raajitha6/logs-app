@@ -148,7 +148,30 @@ def recommend(entries, limit=12):
             "subjects": sorted(clean_subjects(c["subjects"]), key=lambda x: f"s:{x}" not in weights)[:5],
             "reason": [t2[2:] for t2 in c["tokens"] if t2 in weights and t2[2:] not in GENERIC][:3],
             "score": round(float(s), 3),
+            "all_subjects": c["subjects"],
         })
         if len(out) == limit:
             break
     return out
+
+_desc_cache = {}
+
+
+def get_description(work_key):
+    if work_key in _desc_cache:
+        return _desc_cache[work_key]
+    url = f"https://openlibrary.org{work_key}.json"
+    req = urllib.request.Request(url, headers={"User-Agent": "bookshelf-app (personal project)"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = json.load(r)
+    except Exception as err:
+        print(f"description fetch failed for {work_key}: {err}")
+        return None
+    d = data.get("description")
+    if isinstance(d, dict):
+        d = d.get("value")
+    if d:
+        d = d.split("----------")[0].strip()[:700]
+    _desc_cache[work_key] = d or None
+    return d or None

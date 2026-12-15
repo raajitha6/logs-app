@@ -54,3 +54,4 @@ class RecommendationOut(BaseModel):
     subjects: list[str] = []
     reason: list[str] = []
     score: float
+    all_subjects: list[str] = []
