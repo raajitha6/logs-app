@@ -36,7 +36,7 @@ function groupDiaryByMonth(books) {
 function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "light")
   const [books, setBooks] = useState([])
-  const [shelf, setShelf] = useState("read")
+  const [shelf, setShelf] = useState("feed")
   const [view, setView] = useState("list")
   const [query, setQuery] = useState("")
   const [results, setResults] = useState([])
@@ -252,18 +252,18 @@ function App() {
 
 
 			<div className="tabs-main">
-				<button className={shelf === "read" ? "active" : ""} onClick={() => setShelf("read")}>
+        <button className={shelf === "feed" ? "active" : ""} onClick={() => setShelf("feed")}>
+          Feed
+        </button>
+        <button className={shelf === "bookshelf" ? "active" : ""} onClick={() => setShelf("bookshelf")}>
+          Bookshelf
+        </button>
+        <button className={shelf === "read" ? "active" : ""} onClick={() => setShelf("read")}>
 					Diary
 				</button>
 				<button className={shelf === "want" ? "active" : ""} onClick={() => setShelf("want")}>
 					Readlist
 				</button>
-        <button className={shelf === "bookshelf" ? "active" : ""} onClick={() => setShelf("bookshelf")}>
-          Bookshelf
-        </button>
-        <button className={shelf === "feed" ? "active" : ""} onClick={() => setShelf("feed")}>
-          Feed
-        </button>
 			</div>
 
       {shelf === "want" && (
