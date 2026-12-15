@@ -615,63 +615,6 @@ button { font-family: inherit; }
 .rec-summary { font-size: 0.9rem; line-height: 1.5; margin: 0; white-space: pre-line; max-height: 12rem; overflow-y: auto; }
 .feed-section { margin-bottom: 2.5rem; }
 
-/* bookshelf */
-:root {
-  --wood: #4a2b1a;
-  --wood-light: #6b4129;
-  --shelf-back: #cfc3b3;
-}
-[data-theme="dark"] {
-  --wood: #3a2216;
-  --wood-light: #54331f;
-  --shelf-back: #2a2520;
-}
-
-.bookcase {
-  border: 12px solid var(--wood);
-  border-radius: 4px;
-  background: var(--shelf-back);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
-}
-
-.shelf { box-shadow: inset 0 14px 14px -12px rgba(0, 0, 0, 0.35); }
-
-.shelf-books {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.6rem;
-  align-items: end;
-  min-height: 11.5rem;
-  padding: 1.1rem 1rem 0;
-}
-
-.shelf-book { padding: 0; border: none; background: none; cursor: pointer; }
-
-.shelf-book img,
-.spine-title {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border-radius: 2px;
-  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
-}
-.shelf-book img { object-fit: cover; }
-
-.spine-title {
-  background: var(--accent);
-  color: white;
-  font-size: 0.65rem;
-  padding: 0.4rem;
-  overflow: hidden;
-  text-align: center;
-}
-
-.plank {
-  height: 16px;
-  background: var(--wood);
-  box-shadow: inset 0 2px 0 var(--wood-light), 0 4px 6px rgba(0, 0, 0, 0.35);
-}
-
 /* compact top bar */
 .topbar {
   flex-wrap: wrap;
@@ -711,3 +654,99 @@ button { font-family: inherit; }
 .search-modal .search-results { margin: 0.75rem 0 0; box-shadow: none; }
 
 #root { padding-top: 1rem; }
+
+/* bookshelf */
+:root {
+  --wood: #5a3a22;
+  --wood-light: #7d5535;
+  --wood-dark: #2e1a0f;
+  --shelf-back: #d8ccba;
+}
+[data-theme="dark"] {
+  --wood: #4a2e1b;
+  --wood-light: #6a4528;
+  --wood-dark: #24140b;
+  --shelf-back: #241e18;
+}
+
+.bookcase {
+  padding: 12px;
+  border-radius: 6px;
+  background-color: var(--wood);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 17px);
+  box-shadow: inset 0 2px 0 var(--wood-light), inset 0 -2px 0 var(--wood-dark), 0 16px 32px rgba(0, 0, 0, 0.35);
+}
+
+.bookcase-inner {
+  background-color: var(--shelf-back);
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 7px);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.shelf { box-shadow: inset 0 16px 14px -12px rgba(0, 0, 0, 0.45); }
+.shelf-row { display: flex; align-items: stretch; }
+
+.bay {
+  flex: var(--slots) 1 0%;
+  min-width: 0;
+  min-height: 11.5rem;
+  display: grid;
+  grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  padding: 1.1rem 0.8rem 0;
+}
+
+.divider {
+  width: 14px;
+  flex-shrink: 0;
+  background-color: var(--wood);
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
+  box-shadow: inset 2px 0 0 var(--wood-light), inset -2px 0 0 rgba(0, 0, 0, 0.35), 4px 0 8px rgba(0, 0, 0, 0.3);
+}
+
+.plank {
+  height: 16px;
+  background-color: var(--wood);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 2px 0 var(--wood-light), inset 0 -3px 0 var(--wood-dark), 0 6px 8px rgba(0, 0, 0, 0.35);
+}
+
+.shelf-book {
+  position: relative;
+  width: calc(var(--s, 1) * 100%);
+  justify-self: center;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  box-shadow: 3px 4px 8px rgba(0, 0, 0, 0.5);
+}
+.shelf-book img,
+.spine-title { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 2px; }
+.shelf-book img { object-fit: cover; }
+.shelf-book::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0, rgba(255, 255, 255, 0.14) 3.5%, rgba(0, 0, 0, 0.12) 7%, transparent 14%, transparent 90%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.spine-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  background: var(--accent);
+  color: white;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+}
