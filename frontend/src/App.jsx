@@ -45,6 +45,7 @@ function App() {
   const [panelBook, setPanelBook] = useState(null)
   const [editingBookId, setEditingBookId] = useState(null)
   const [authed, setAuthed] = useState(null)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -181,6 +182,7 @@ function App() {
   }
 
   function handleSelectResult(book) {
+    setSearchOpen(false)
     const existing = books.find((b) => b.work_key === book.key)
     if (existing) {
       setEditingBookId(existing.id)
@@ -207,6 +209,20 @@ function App() {
 
   const diaryGroups = shelf === "read" ? groupDiaryByMonth(shelfBooks) : null
 
+  useEffect(() => {
+    function onKey(e) {
+      const tag = e.target.tagName
+      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        e.preventDefault()
+        setSearchOpen(true)
+      } else if (e.key === "Escape") {
+        setSearchOpen(false)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
   if (authed === null) return null
   if (!authed) return <AuthScreen onAuth={() => setAuthed(true)} />
 
@@ -215,6 +231,13 @@ function App() {
       <div className='topbar'>
         <h1 className='app-title'>My Bookshelf</h1>
         <div className='topbar-actions'>
+          <button className='icon-btn' onClick={() => setSearchOpen(true)} aria-label="Search books" title="Search (press /)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+          </button>
+          <button className='btn-primary add-btn' onClick={() => setPanelBook({ title: "", author: "", coverUrl: "" })}>+ Add</button>
           <button
             className='icon-btn'
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
@@ -226,35 +249,6 @@ function App() {
           <button className='logout-btn' onClick={handleLogout}>Log out</button>
         </div>
       </div>
-
-      <form onSubmit={handleSearch} className='search-form'>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder='Search a book'/>
-        <button className='btn btn-primary' type='submit'>{searching? "Searching..":"Search"}</button>
-      </form>
-      <button className="btn-secondary" onClick={() => setPanelBook({ title: "", author: "", coverUrl: "" })}>
-        Add manually
-      </button>
-
-
-      {searchError && <p className="search-error">{searchError}</p>}
-
-      {results.length > 0 && (
-        <div className="search-results">
-          {results.map((book) => (
-            <div key={book.key} className="search-result" onClick={() => handleSelectResult(book)}>
-              {book.cover_i ? (
-                <img src={`https://covers.openlibrary.org/b/id/${book.cover_i}-S.jpg`} alt={book.title} />
-              ) : (
-                <div className="cover-placeholder" />
-              )}
-              <div>
-                <strong>{book.title}</strong>
-                <p className="dim">{book.author_name ? book.author_name[0] : "Unknown author"}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
 
 			<div className="tabs-main">
@@ -325,6 +319,36 @@ function App() {
           onMarkRead={() => handleMarkRead(editingBook.id)}
         />
       )}
+
+      {searchOpen && (
+        <div className="search-overlay" onClick={() => setSearchOpen(false)}>
+          <div className="search-modal" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleSearch} className="search-form">
+              <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a book" />
+              <button className="btn-primary" type="submit">{searching ? "Searching.." : "Search"}</button>
+            </form>
+            {searchError && <p className="search-error">{searchError}</p>}
+            {results.length > 0 && (
+              <div className="search-results">
+                {results.map((book) => (
+                  <div key={book.key} className="search-result" onClick={() => handleSelectResult(book)}>
+                    {book.cover_i ? (
+                      <img src={`https://covers.openlibrary.org/b/id/${book.cover_i}-S.jpg`} alt={book.title} />
+                    ) : (
+                      <div className="cover-placeholder" />
+                    )}
+                    <div>
+                      <strong>{book.title}</strong>
+                      <p className="dim">{book.author_name ? book.author_name[0] : "Unknown author"}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      
 
       {panelBook && (
         <AddBookPanel book={panelBook}
