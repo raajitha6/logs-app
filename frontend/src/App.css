@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600&family=Fraunces:wght@500;600&display=swap');
 
 :root {
   --app-bg: #ffffff;
@@ -601,7 +601,22 @@ button { font-family: inherit; }
 .search-form .btn-primary { font-weight: 400; }
 
 .dim { opacity: 0.65; }
-.feed-title { font-size: 1.3rem; margin: 0 0 1rem; }
+.feed-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 1rem;
+}
+.feed-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
 .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 1rem; }
 .rec-card { padding: 0; border: none; background: none; cursor: pointer; }
 .rec-card img {
