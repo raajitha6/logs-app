@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { API_URL } from "./api";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 function AuthScreen({ onAuth }){
   const [mode, setMode] = useState("login")
   const [username, setUsername] = useState("")
@@ -26,7 +27,8 @@ function AuthScreen({ onAuth }){
     setLoading(true)
     try {
       if (mode === "signup") {
-        const res = await post("/signup", { username, email, password })
+        if (!EMAIL_RE.test(email.trim())) return setError("Enter a valid email address")
+        const res = await post("/signup", { username, email: email.trim(), password })
         if (res.status === 409) return setError("Username or email already taken")
         if (!res.ok) return setError("Check your details (password needs 8+ characters, valid email)")
       }
