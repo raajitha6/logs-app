@@ -11,10 +11,13 @@
 
 ## ✨ Features
 
-- 🔍 Search books via the app search, or add one manually
+- 🔐 Accounts with signup and login (JWT in an httpOnly cookie, passwords hashed)
+- 🔍 Search books via Open Library, or add one manually
 - ⭐ Log ratings, written reviews, and the date you read a book
 - 📖 A readlist for what's next, with one-click "mark as read"
 - 🗓️ Diary view grouped by month and day
+- 🪵 Bookshelf view: the books you've read as covers on wooden shelves
+- 🧭 Feed with personalised recommendations (TF-IDF cosine similarity on your ratings) and Open Library's weekly trending books
 - 🌗 Light / dark mode
 
 ## 🛠️ Stack
@@ -22,8 +25,8 @@
 | Layer | Tech |
 |---|---|
 | Frontend | React (Vite) |
-| Backend | FastAPI |
-| Database | PostgreSQL + SQLAlchemy + Alembic |
+| Backend | FastAPI, PyJWT, scikit-learn |
+| Database | PostgreSQL + SQLAlchemy 2.0 + Alembic (pg8000 driver) |
 | Book data | Open Library API |
 
 ## 🚀 Running locally
@@ -32,9 +35,10 @@
 ```bash
 cd backend
 .venv\Scripts\Activate.ps1
+python -m alembic upgrade head
 python -m uvicorn main:app --reload
 ```
-→ `http://127.0.0.1:8000` (docs at `/docs`)
+→ `http://localhost:8000` (docs at `/docs`)
 
 **Frontend**
 ```bash
@@ -44,16 +48,7 @@ npm run dev
 ```
 → `http://localhost:5173`
 
-Requires a local PostgreSQL database and a `backend/.env` with your own `DATABASE_URL`.
-
-## 🗺️ Roadmap
-
-- [x] Sprint 0 — stack & setup
-- [x] Sprint 1 — local MVP (CRUD, no backend)
-- [x] Sprint 2 — FastAPI + PostgreSQL
-- [x] Sprint 3 — auth & profiles
-- [ ] Sprint 4 — social features
-- [ ] Sprint 5 — deployment
+Requires a local PostgreSQL database. Copy `backend/.env.example` to `backend/.env` and fill in your own `DATABASE_URL` and `JWT_SECRET` (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`). Use `localhost` everywhere, not `127.0.0.1`, or the auth cookie won't be sent.
 
 ---
 
