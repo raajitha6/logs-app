@@ -22,7 +22,7 @@ function CoverRow({ title, items, emptyText, onPick }) {
   )
 }
 
-function FeedPage({ onAddReadlist }) {
+function FeedPage({ onAddReadlist, onAddDiary, ownedKeys }) {
   const [recs, setRecs] = useState(null)
   const [trending, setTrending] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -62,19 +62,30 @@ function FeedPage({ onAddReadlist }) {
     setSelected(null)
   }
 
+  function addToDiary() {
+    onAddDiary({
+      title: selected.title,
+      author: selected.author,
+      coverUrl: selected.cover_url,
+      subjects: selected.all_subjects || info?.subjects || [],
+      workKey: selected.work_key,
+    })
+    setSelected(null)
+  }
+
   const tags = (selected?.subjects || info?.subjects || []).slice(0, 5)
 
   return (
     <>
       <CoverRow
         title="Recommended for you"
-        items={recs}
+        items={recs && recs.filter((b) => !ownedKeys.has(b.work_key))}
         emptyText="Rate a few books in your diary to get recommendations."
         onPick={openItem}
       />
       <CoverRow
         title="Trending this week"
-        items={trending}
+        items={trending && trending.filter((b) => !ownedKeys.has(b.work_key))}
         emptyText="Couldn't load trending books."
         onPick={openItem}
       />
@@ -106,6 +117,13 @@ function FeedPage({ onAddReadlist }) {
                   disabled={info === undefined && !selected.all_subjects}
                 >
                   Add to Readlist
+                </button>
+                <button
+                  className="btn-secondary"
+                  onClick={addToDiary}
+                  disabled={info === undefined && !selected.all_subjects}
+                >
+                  Add to Diary
                 </button>
               </div>
             </div>

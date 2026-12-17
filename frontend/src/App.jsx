@@ -278,7 +278,11 @@ function App() {
       )}
 
       {shelf === "feed" ? (
-        <FeedPage onAddReadlist={handleAddToReadlist} />
+        <FeedPage 
+          onAddReadlist={handleAddToReadlist}
+          onAddDiary={(fields) => setPanelBook(fields)}
+          ownedKeys={new Set(books.map((b) => b.work_key))} 
+        />
         ) : shelf === "bookshelf" ? (
           <BookshelfPage
             books={books
