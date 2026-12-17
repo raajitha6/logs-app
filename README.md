@@ -50,6 +50,13 @@ npm run dev
 
 Requires a local PostgreSQL database. Copy `backend/.env.example` to `backend/.env` and fill in your own `DATABASE_URL` and `JWT_SECRET` (generate one with `python -c "import secrets; print(secrets.token_hex(32))"`). Use `localhost` everywhere, not `127.0.0.1`, or the auth cookie won't be sent.
 
+**backend/.env.example**
+
+```bash
+DATABASE_URL=postgresql+pg8000://USER:PASSWORD@localhost:5432/DBNAME
+JWT_SECRET=change-me-to-a-long-random-string
+```
+
 ---
 
 *Built as a full-stack learning project.*
