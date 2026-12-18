@@ -117,6 +117,10 @@ function App() {
     updateBook(id, {status:"read", dateRead:new Date().toISOString().slice(0,10) })
   }
 
+  function handleMoveToReadlist(id){
+    updateBook(id, { status: "want" })
+  }
+
   async function handleAddToDiary(fields){
     const response = await authFetch(`/entries`, {
       method: 'POST',
@@ -321,6 +325,7 @@ function App() {
           onDelete={() => handleDelete(editingBook.id)}
           onClose={() => setEditingBookId(null)}
           onMarkRead={() => handleMarkRead(editingBook.id)}
+          onMoveToReadlist={() => { handleMoveToReadlist(editingBook.id); setEditingBookId(null) }}
         />
       )}
 

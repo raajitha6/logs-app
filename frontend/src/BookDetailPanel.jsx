@@ -1,7 +1,7 @@
 import { useState } from "react"
 import StarRating from "./StarRating"
 
-function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead }) {
+function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMoveToReadlist }) {
   const [editingTitle, setEditingTitle] = useState(false)
   return (
     <div className="panel-overlay" onClick={onClose}>
@@ -48,6 +48,7 @@ function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead }) {
                 onChange={(e) => onChange({ review: e.target.value })}
                 placeholder="Share your thoughts"
               />
+                            <button className="link-btn" onClick={onMoveToReadlist}>Move back to readlist</button>
             </>
           )}
 
