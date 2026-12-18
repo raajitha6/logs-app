@@ -7,6 +7,11 @@ from auth import create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINU
 from sqlalchemy.exc import IntegrityError
 import re
 from recommender import recommend, get_work_info, get_trending
+import os
+
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax")
 
 app = FastAPI()
 
@@ -14,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['http://localhost:5173'],
+    allow_origins=CORS_ORIGINS,
     allow_methods=['*'],
     allow_headers=['*'],
     allow_credentials=True,
@@ -111,8 +116,8 @@ def login(credentials: schemas.LoginRequest, response: Response, db: Session = D
         key="access_token",
         value=create_access_token(user.id),
         httponly=True,
-        samesite="lax",
-        secure=False,  # set True once deployed on HTTPS
+        samesite=COOKIE_SAMESITE,
+        secure=COOKIE_SECURE,  # set True once deployed on HTTPS
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
     )
@@ -120,7 +125,7 @@ def login(credentials: schemas.LoginRequest, response: Response, db: Session = D
 
 @app.post("/logout")
 def logout(response: Response):
-    response.delete_cookie("access_token", path="/")
+    response.delete_cookie("access_token", path="/", secure=COOKIE_SECURE, samesite=COOKIE_SAMESITE)
     return {"ok": True}
 
 @app.get("/me", response_model=schemas.UserOut)
