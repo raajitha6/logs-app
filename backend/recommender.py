@@ -4,10 +4,10 @@ import urllib.parse
 import urllib.request
 from collections import Counter
 import math
-
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from concurrent.futures import ThreadPoolExecutor
 
 NOISE = {
     "large type books", "accessible book", "protected daisy", "in library",
@@ -94,8 +94,10 @@ def recommend(entries, limit=12):
     queries += [f'author:"{a}" language:eng' for a in top_authors]
 
     cands = {}
-    for q in queries:
-        for d in ol_search(q):
+    with ThreadPoolExecutor(max_workers=max(1, len(queries))) as pool:
+        results = list(pool.map(ol_search, queries))
+    for result in results:
+        for d in result:
             key = d.get("key")
             title = (d.get("title") or "").strip()
             if not key or key in cands or key in owned_keys or not d.get("cover_i"):
