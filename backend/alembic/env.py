@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 sys.path.append(os.getcwd())
 load_dotenv()
 
-from database import Base
+from database import Base, connect_args
 from models import Entry
 
 # this is the Alembic Config object, which provides
@@ -71,6 +71,7 @@ def run_migrations_online() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args
     )
 
     with connectable.connect() as connection:
