@@ -47,6 +47,7 @@ function App() {
   const [authed, setAuthed] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [isDemo, setIsDemo] = useState(false)
+  const [demoNotice, setDemoNotice] = useState(false)
 
   useEffect(() => {
     if (!authed) return
@@ -143,7 +144,7 @@ function App() {
       }),
     })
     if (response.status === 409) { setPanelBook(null); return }
-        if (response.status === 403) { alert("Demo is read-only. Sign up to save your own books."); setPanelBook(null); return }
+    if (response.status === 403) { setDemoNotice(true); setPanelBook(null); return }   
     if (!response.ok) return
     const newEntry = await response.json()
     setBooks([...books, { ...newEntry, coverUrl: newEntry.cover_url, dateRead: newEntry.date_read }])
@@ -166,7 +167,7 @@ function App() {
       }),
     })
     if (response.status === 409) { setPanelBook(null); return }
-    if (response.status === 403) { alert("Demo is read-only. Sign up to save your own books."); setPanelBook(null); return }    
+    if (response.status === 403) { setDemoNotice(true); setPanelBook(null); return }
     if (!response.ok) return
     const newEntry= await response.json()
     setBooks([...books, { ...newEntry, coverUrl: newEntry.cover_url, dateRead: newEntry.date_read }])
@@ -340,7 +341,7 @@ function App() {
           onClose={() => setEditingBookId(null)}
           onMarkRead={() => handleMarkRead(editingBook.id)}
           onMoveToReadlist={() => { handleMoveToReadlist(editingBook.id); setEditingBookId(null) }}
-          readOnly={isDemo}
+          readOnly={isDemo} onReadOnly={() => setDemoNotice(true)}
         />
       )}
 
@@ -381,6 +382,20 @@ function App() {
           onClose={() => setPanelBook(null) }
         />
       )}
+
+      {demoNotice && (
+        <div className="panel-overlay" style={{ zIndex: 200 }} onClick={() => setDemoNotice(false)}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <button className="panel-close" onClick={() => setDemoNotice(false)}>✕</button>
+            <p>You're viewing a read-only demo. Sign up to keep your own shelf.</p>
+            <div className="panel-actions">
+              <button className="btn-primary" onClick={handleLogout}>Sign up</button>
+              <button className="btn-secondary" onClick={() => setDemoNotice(false)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+      
     </>
   )
 }

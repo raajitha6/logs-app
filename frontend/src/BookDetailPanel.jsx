@@ -1,8 +1,11 @@
 import { useState } from "react"
 import StarRating from "./StarRating"
 
-function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMoveToReadlist, readOnly }) {
+function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMoveToReadlist, readOnly, onReadOnly }) {
   const [editingTitle, setEditingTitle] = useState(false)
+  const guard = (e) => {
+    if (readOnly) { e.preventDefault(); e.stopPropagation(); onReadOnly() }
+  }
   return (
     <div className="panel-overlay" onClick={onClose}>
       <div className="panel panel-wide" onClick={(e) => e.stopPropagation()}>
@@ -31,8 +34,11 @@ function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMove
           </div>
         </div>
 
-        <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <div className="panel-fields">
+        
+        <div className="panel-fields"
+          onClickCapture={guard}
+          onKeyDownCapture={(e) => (e.key.length === 1 || ["Backspace", "Delete", "Enter"].includes(e.key)) && guard(e)}
+        >
           {book.status === "read" && (
             <>
               <div className="field-row">
@@ -59,7 +65,6 @@ function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMove
 
           <button className="btn-danger" onClick={onDelete}>Delete</button>
         </div>
-        </fieldset>
       </div>
     </div>
   )
