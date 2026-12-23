@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://chronicle-api-hn5r.onrender.com/:path*"
+    }
+  ]
+}
