@@ -877,3 +877,5 @@ input::-ms-reveal { display: none; }
 .panel-actions .btn-primary,
 .panel-actions .btn-secondary { flex: 1; }
 .panel .btn-danger { align-self: flex-start; margin-top: 0; }
+
+.demo-banner { padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); font-size: 0.85rem; margin-bottom: 1rem; }

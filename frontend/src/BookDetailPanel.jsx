@@ -1,7 +1,7 @@
 import { useState } from "react"
 import StarRating from "./StarRating"
 
-function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMoveToReadlist }) {
+function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMoveToReadlist, readOnly }) {
   const [editingTitle, setEditingTitle] = useState(false)
   return (
     <div className="panel-overlay" onClick={onClose}>
@@ -31,6 +31,7 @@ function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMove
           </div>
         </div>
 
+        <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
         <div className="panel-fields">
           {book.status === "read" && (
             <>
@@ -58,6 +59,7 @@ function BookDetailPanel({ book, onChange, onDelete, onClose, onMarkRead, onMove
 
           <button className="btn-danger" onClick={onDelete}>Delete</button>
         </div>
+        </fieldset>
       </div>
     </div>
   )

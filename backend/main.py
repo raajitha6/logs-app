@@ -25,6 +25,22 @@ app.add_middleware(
     allow_credentials=True,
 )
 
+def set_auth_cookie(response: Response, user_id: int):
+    response.set_cookie(
+        key="access_token",
+        value=create_access_token(user_id),
+        httponly=True,
+        samesite=COOKIE_SAMESITE,
+        secure=COOKIE_SECURE,
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+def writable_user(current_user: models.User = Depends(get_current_user)):
+    if current_user.username == "demo":
+        raise HTTPException(status_code=403, detail="Demo is read-only")
+    return current_user
+
 @app.get('/health')
 def health():
     return {'status': 'cool'}
@@ -34,7 +50,7 @@ def list_entries(db: Session = Depends(get_db), current_user: models.User = Depe
     return db.query(models.Entry).filter(models.Entry.user_id == current_user.id).all()
 
 @app.post("/entries", response_model=schemas.EntryOut)
-def create_entry(entry: schemas.EntryCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def create_entry(entry: schemas.EntryCreate, db: Session = Depends(get_db), current_user: models.User = Depends(writable_user)):
     db_entry = models.Entry(**entry.model_dump(), user_id=current_user.id)
     db.add(db_entry)
     try:
@@ -46,7 +62,7 @@ def create_entry(entry: schemas.EntryCreate, db: Session = Depends(get_db), curr
     return db_entry
 
 @app.patch("/entries/{entry_id}", response_model=schemas.EntryOut)
-def update_entry(entry_id: int, entry: schemas.EntryUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def update_entry(entry_id: int, entry: schemas.EntryUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(writable_user)):
     db_entry = db.query(models.Entry).filter(
         models.Entry.id == entry_id, models.Entry.user_id == current_user.id
     ).first()
@@ -59,7 +75,7 @@ def update_entry(entry_id: int, entry: schemas.EntryUpdate, db: Session = Depend
     return db_entry
 
 @app.delete("/entries/{entry_id}")
-def delete_entry(entry_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+def delete_entry(entry_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(writable_user)):
     db_entry = db.query(models.Entry).filter(
         models.Entry.id == entry_id, models.Entry.user_id == current_user.id
     ).first()
@@ -107,20 +123,22 @@ def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db.refresh(db_user)
     return db_user
 
+
+@app.post("/demo-login", response_model=schemas.UserOut)
+def demo_login(response: Response, db: Session = Depends(get_db)):
+    user = db.query(models.User).filter(models.User.username == "demo").first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Demo not available")
+    set_auth_cookie(response, user.id)
+    return user
+
+
 @app.post("/login", response_model=schemas.UserOut)
 def login(credentials: schemas.LoginRequest, response: Response, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.username == credentials.username).first()
     if not user or not check_password_hash(user.password_hash, credentials.password):
         raise HTTPException(status_code=401, detail="Invalid username or password")
-    response.set_cookie(
-        key="access_token",
-        value=create_access_token(user.id),
-        httponly=True,
-        samesite=COOKIE_SAMESITE,
-        secure=COOKIE_SECURE,  # set True once deployed on HTTPS
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        path="/",
-    )
+    set_auth_cookie(response, user.id)
     return user
 
 @app.post("/logout")

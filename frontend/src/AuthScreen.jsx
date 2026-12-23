@@ -42,6 +42,20 @@ function AuthScreen({ onAuth }){
     }
   }
 
+  async function handleDemo() {
+    setError("")
+    setLoading(true)
+    try {
+      const res = await post("/demo-login", {})
+      if (!res.ok) return setError("Demo isn't available right now")
+      onAuth()
+    } catch {
+      setError("Couldn't reach the server")
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
   <div className="auth-page">
     <div className="auth-hero">
@@ -88,6 +102,9 @@ function AuthScreen({ onAuth }){
       >
         {mode === "login" ? "No account? Sign up" : "Have an account? Log in"}
       </button>
+      <button type="button" className="btn-secondary" onClick={handleDemo} disabled={loading}>
+        Preview without login/signup
+      </button>     
     </form>
   </div>
     )
